@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Beyaz Oda Protokolü / ÖSYM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        /* =========================================================
+           TEMA SİSTEMİ: RENKLERİ DEĞİŞTİRMEK İÇİN BURAYI KURCALA
+           ========================================================= */
+        :root {
+            /*  AYANOKOJI (DARK/RED) TEMA DEĞİŞKENLERİ  */
+            --bg-grad-1: #0a0000;
+            --bg-grad-2: #1f0000;
+            --bg-grad-3: #0a0202;
+            
+            --panel-bg: rgba(10, 2, 2, 0.93);
+            --card-bg: rgba(20, 5, 5, 0.7);
+            
+            --accent-primary: #991b1b; /* Ana Kırmızı Renk */
+            --accent-secondary: #dc2626; /* Parlak Kırmızı/Hover Rengi */
+            --accent-hover: rgba(153, 27, 27, 0.2);
+            
+            /* [ANA YAZI RENGİ]: Tüm düz metinlerin rengi. Bembeyaz yapmak için #ffffff yapabilirsin. */
+            --text-main: #f8fafc; 
+            
+            /* [SOLUK YAZI RENGİ]: Görev açıklamaları, alt metinler vb. (Açık gri: #cbd5e1 yapabilirsin) */
+            --text-muted: #94a3b8;
+            
+            /* [BAŞLIKLAR VE VURGULAR]: Parlak ve dikkat çekici metinler için. */
+            --text-highlight: #ffffff;
+            
+            --border-color: #450a0a;
+            --border-hover: #7f1d1d;
+            
+            --glow-shadow: rgba(153, 27, 27, 0.4);
+            --input-bg: #050000;
+        }
+
+        [data-theme="whiteroom"] {
+            /* 🏦 WHITE ROOM (CLINICAL/WHITE) TEMA DEĞİŞKENLERİ 🏦 */
+            --bg-grad-1: #e2e8f0;
+            --bg-grad-2: #f8fafc;
+            --bg-grad-3: #cbd5e1;
+            
+            --panel-bg: rgba(255, 255, 255, 0.90);
+            --card-bg: rgba(241, 245, 249, 0.8);
+            
+            --accent-primary: #0f172a; /* Keskin Siyah / Koyu Gri */
+            --accent-secondary: #334155; 
+            --accent-hover: rgba(15, 23, 42, 0.08);
+            
+            /* [ANA YAZI RENGİ]: Beyaz temadaki düz metinler. Tam siyah için #000000 yapabilirsin. */
+            --text-main: #0f172a; 
+            
+            /* [SOLUK YAZI RENGİ]: Beyaz temadaki alt metinler. */
+            --text-muted: #475569;
+            
+            /* [BAŞLIKLAR VE VURGULAR]: Başlıkların rengi. Kırmızı kalmasını istersen #991b1b yapabilirsin. */
+            --text-highlight: #000000;
+            
+            --border-color: #94a3b8;
+            --border-hover: #0f172a;
+            
+            --glow-shadow: rgba(0, 0, 0, 0.1);
+            --input-bg: #ffffff;
+        }
+
+        /* RESET & BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            /* Hareketli Arka Plan Optimizasyonu */
+            background: linear-gradient(270deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+            background-size: 600% 600%;
+            animation: GradientDrift 20s ease infinite;
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Arkada yavaşça kayan Grid (Izgara) deseni */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(var(--glow-shadow) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glow-shadow) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.15;
+            z-index: -1;
+            animation: GridMove 30s linear infinite;
+        }
+
+        @keyframes GradientDrift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes GridMove {
+            0% { transform: translateY(0) translateX(0); }
+            100% { transform: translateY(40px) translateX(40px); }
+        }
+
+        @media(min-width: 768px) { body { padding: 30px; } }
+
+        /* ANA ÇERÇEVE */
+        .terminal {
+            width: 100%; max-width: 1000px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow-shadow);
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            position: relative;
+        }
+        @media(min-width: 768px) { .terminal { padding: 35px; } }
+
+        /* TEMA DEĞİŞTİRİCİ BUTON */
+        .theme-toggle-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            padding: 6px 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px; font-weight: bold;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px var(--glow-shadow);
+        }
+        .theme-toggle-btn:hover { background: var(--accent-hover); border-color: var(--accent-primary); }
+
+        /* HEADER (ÜST KISIM - YENİ YAPILANDIRMA) */
+        .header-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px; margin-top: 20px; margin-bottom: 25px;
+            position: relative;
+            gap: 15px;
+        }
+
+        .header-wrapper::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            transform: translateX(-50%); width: 120px; height: 2px;
+            background: var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        @media(min-width: 768px) {
+            .header-wrapper { flex-direction: row; justify-content: flex-start; margin-top: 10px; }
+            .header-titles { flex-grow: 1; text-align: center; padding-right: 70px; /* PP genişliği dengelemesi */ }
+        }
+
+        /* AYANOKOJI GÜNCEL PP ALANI */
+        .header-pp {
+            width: 70px; height: 70px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background-color: #000;
+            /* PP GÖRSEL LİNKİ */
+            background-image: url('https://i.pinimg.com/736x/23/fb/fd/23fbfdc19a687a9f981db922a2ef7452.jpg'); 
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px var(--glow-shadow);
+        }
+
+        .header-titles h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-highlight);
+            text-shadow: 0 0 8px var(--glow-shadow);
+            font-size: 18px; letter-spacing: 3px; font-weight: 900;
+        }
+        @media(min-width: 768px) { .header-titles h1 { font-size: 26px; letter-spacing: 5px; } }
+
+        .meta-info {
+            display: flex; flex-direction: column; gap: 8px;
+            font-size: 13px; font-weight: bold; margin-top: 10px;
+            font-family: 'Orbitron', sans-serif; align-items: center;
+            color: var(--text-muted);
+        }
+        @media(min-width: 768px) { .meta-info { flex-direction: row; justify-content: center; gap: 40px; } }
+
+        /* Yazı Rengini Değiştirme Notu: "strong" etiketi içindeki yazılar. */
+        .meta-info span strong { color: var(--accent-primary); text-shadow: 0 0 8px var(--glow-shadow); }
+        .meta-info span.rank { color: var(--accent-secondary); letter-spacing: 1px; }
+
+        /* TABS */
+        .navigation-tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+        .tab-btn {
+            flex: 1; background: var(--card-bg); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 14px;
+            font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 13px;
+            border-radius: 6px; cursor: pointer; transition: all 0.3s;
+            text-align: center; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .tab-btn:hover { border-color: var(--accent-primary); color: var(--text-main); }
+        .tab-btn.active {
+            background: var(--accent-hover);
+            color: var(--accent-primary); border-color: var(--accent-primary);
+            border-bottom: 3px solid var(--accent-primary);
+            box-shadow: inset 0 10px 20px -15px var(--glow-shadow);
+        }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease forwards; }
+        .view-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* GÜN SEÇİCİ */
+        .day-selector {
+            display: flex; overflow-x: auto; gap: 8px; margin-bottom: 25px; padding-bottom: 10px;
+        }
+        .day-selector::-webkit-scrollbar { height: 3px; }
+        .day-selector::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        .day-btn {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            /* Yazı Rengi Değiştirme Notu: Aktif olmayan günlerin rengi */
+            color: var(--text-muted); 
+            padding: 10px 18px; font-family: 'Orbitron', sans-serif; font-size: 12px;
+            border-radius: 6px; cursor: pointer; transition: all 0.3s; white-space: nowrap;
+        }
+        .day-btn:hover { border-color: var(--accent-secondary); }
+        .day-btn.active {
+            border-color: var(--accent-primary);
+            /* Yazı Rengi Değiştirme Notu: Aktif günün yazısı */
+            color: var(--text-highlight); 
+            background: var(--accent-primary);
+            box-shadow: 0 0 12px var(--glow-shadow);
+            font-weight: bold;
+        }
+        /* Beyaz temada aktif buton kontrastını koruma */
+        [data-theme="whiteroom"] .day-btn.active { color: #ffffff; } 
+
+        /* QUOTE & IMAGE KARTI (MANİPÜLASYON) */
+        .quote-container-split {
+            display: flex; flex-direction: column-reverse; gap: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px; padding: 20px; margin-bottom: 25px;
+            align-items: center; position: relative; overflow: hidden;
+        }
+        @media(min-width: 768px) { .quote-container-split { flex-direction: row; justify-content: space-between; } }
+
+        .quote-left-content { display: flex; flex-direction: column; gap: 8px; width: 100%; z-index: 2; }
+        .week-indicator { font-size: 11px; color: var(--accent-secondary); font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        
+        .quote-char-title {
+            font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900;
+            /* Yazı Rengi Notu: Karakter İsmi Rengi */
+            color: var(--text-highlight); letter-spacing: 2px; 
+        }
+
+        .meme-desc {
+            font-size: 14px; color: var(--text-main); font-style: italic; line-height: 1.5;
+            border-left: 2px dashed var(--border-color); padding-left: 10px;
+        }
+
+        .quote-right-image {
+            width: 100%; height: 160px; border-radius: 6px;
+            border: 1px solid var(--border-color); background-color: #000;
+            background-size: cover; background-position: center top;
+            flex-shrink: 0; z-index: 2;
+        }
+        @media(min-width: 768px) { .quote-right-image { width: 140px; height: 140px; } }
+
+        /* GÜNLÜK DURUM BARI */
+        .progress-container {
+            margin-bottom: 25px; background: var(--input-bg);
+            border: 1px solid var(--border-color); border-radius: 6px;
+            height: 28px; position: relative; overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, transparent, var(--accent-primary));
+            width: 0%; height: 100%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .progress-text {
+            position: absolute; width: 100%; text-align: center;
+            font-family: 'Orbitron', sans-serif; font-size: 12px; line-height: 28px;
+            font-weight: bold; color: var(--text-highlight); z-index: 2;
+            letter-spacing: 1px;
+        }
+
+        /* GÖREV KARTI */
+        .focus-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+        .focus-title {
+            font-family: 'Orbitron', sans-serif; color: var(--accent-primary);
+            font-size: 15px; font-weight: bold; margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .focus-title span:last-child {
+            font-size: 10px; background: var(--accent-hover); padding: 4px 8px;
+            border-radius: 4px; border: 1px solid var(--border-color); color: var(--text-main);
+        }
+
+        .gorev-item {
+            display: flex; align-items: flex-start; margin-bottom: 14px;
+            cursor: pointer; padding: 8px; border-radius: 6px; transition: background 0.2s;
+        }
+        .gorev-item:hover { background: var(--accent-hover); }
+
+        .gorev-item input[type="checkbox"] {
+            appearance: none; width: 22px; height: 22px;
+            border: 2px solid var(--border-color); border-radius: 4px;
+            margin-right: 14px; flex-shrink: 0; cursor: pointer;
+            background: var(--input-bg); position: relative; transition: all 0.2s; margin-top: 2px;
+        }
+        .gorev-item input[type="checkbox"]:checked {
+            border-color: var(--accent-primary); background: var(--accent-hover);
+        }
+        .gorev-item input[type="checkbox"]:checked::after {
+            content: '✓'; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); color: var(--accent-primary);
+            font-size: 14px; font-weight: bold;
+        }
+        .gorev-item input[type="checkbox"]:checked + .gorev-metin {
+            text-decoration: line-through; color: var(--text-muted); opacity: 0.6;
+        }
+
+        /* Yazı Rengi Notu: Görev metinlerinin rengi. */
+        .gorev-metin { font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--text-main); transition: all 0.3s; }
+
+        .tag {
+            font-size: 10px; font-family: 'Orbitron', sans-serif; padding: 2px 6px;
+            border-radius: 4px; font-weight: bold; background: var(--input-bg);
+            margin-left: 8px; display: inline-block; vertical-align: middle;
+        }
+        .tag.routine { color: var(--text-muted); border: 1px solid var(--border-color); }
+        .tag.academic { color: var(--accent-secondary); border: 1px solid var(--accent-primary); }
+        .tag.critical { color: var(--accent-primary); border: 2px solid var(--accent-primary); box-shadow: 0 0 5px var(--glow-shadow); }
+
+        /* ARŞİV MATRİSİ */
+        .master-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media(min-width: 768px) { .master-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; } }
+
+        .archive-day-card {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 18px; opacity: 0.6; transition: all 0.3s ease; position: relative;
+        }
+        .archive-day-card.current-highlight {
+            border-color: var(--accent-primary); opacity: 1;
+            box-shadow: 0 0 20px var(--glow-shadow), inset 0 0 10px var(--glow-shadow);
+            transform: translateY(-2px);
+        }
+        .archive-day-card.current-highlight::before {
+            content: 'ACTIVE PROTOCOL'; position: absolute; top: -10px; right: 15px;
+            background: var(--accent-primary); color: #fff; font-family: 'Orbitron', sans-serif;
+            font-size: 9px; font-weight: 900; padding: 2px 8px; border-radius: 4px; letter-spacing: 1px;
+        }
+        .archive-day-title {
+            font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--text-highlight);
+            margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); font-weight: bold; letter-spacing: 1px;
+        }
+        .archive-day-card.current-highlight .archive-day-title { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
+        .archive-item { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; list-style: none; line-height: 1.5; display: flex; gap: 8px; }
+        .archive-item.done { text-decoration: line-through; opacity: 0.5; }
+
+        /* KARA DEFTER */
+        .defter-section { margin-top: 35px; border-top: 1px solid var(--border-color); padding-top: 25px; }
+        .defter-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .defter-header h3 { color: var(--text-highlight); font-family: 'Orbitron', sans-serif; font-size: 15px; letter-spacing: 1px; }
+        .defter-header span { font-size: 10px; color: var(--accent-primary); border: 1px solid var(--accent-primary); padding: 2px 6px; border-radius: 3px; }
+        
+        textarea {
+            width: 100%; height: 120px; background: var(--input-bg);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            /* Yazı Rengi Notu: Kara Defter İçindeki Yazı Rengi */
+            color: var(--text-main); 
+            padding: 15px; font-size: 14px; box-sizing: border-box; resize: vertical;
+            font-family: 'Rajdhani', sans-serif; line-height: 1.6; transition: border-color 0.3s;
+        }
+        textarea:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 10px var(--glow-shadow); }
+        textarea::placeholder { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<div class="terminal">
+    <!-- TEMA DEĞİŞTİRİCİ BUTON -->
+    <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()">♟️ AYANOKOJI</button>
+
+    <!-- ÜST BAŞLIK VE PP ALANI -->
+    <div class="header-wrapper">
+        <div class="header-pp"></div>
+        <div class="header-titles">
+            <h1>Beyaz Oda Protokolü / ÖSYM</h1>
+            <div class="meta-info">
+                <span>PROJECT: <strong>STRATEJİK ÜSTÜNLÜK (SK)</strong></span>
+                <span class="rank">STATUS: F#CKING GENIUS</span>
+                <span>INTELLECT: <strong>ABSOLUTE PEEK</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKMELER -->
+    <div class="navigation-tabs">
+        <div class="tab-btn active" onclick="switchTab('home')">🎯 GÜNLÜK ODAK</div>
+        <div class="tab-btn" onclick="switchTab('master')">🔍 SİSTEM ARŞİVİ</div>
+    </div>
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <div id="view-home" class="view-section active">
+        <!-- GÜN SEÇİCİ BAR -->
+        <div class="day-selector" id="day-selector-bar">
+            <button class="day-btn" onclick="loadDay(1)" id="btn-day-1">Pazartesi</button>
+            <button class="day-btn" onclick="loadDay(2)" id="btn-day-2">Salı</button>
+            <button class="day-btn" onclick="loadDay(3)" id="btn-day-3">Çarşamba</button>
+            <button class="day-btn" onclick="loadDay(4)" id="btn-day-4">Perşembe</button>
+            <button class="day-btn" onclick="loadDay(5)" id="btn-day-5">Cuma</button>
+            <button class="day-btn" onclick="loadDay(6)" id="btn-day-6">Cumartesi</button>
+            <button class="day-btn" onclick="loadDay(7)" id="btn-day-7">Pazar</button>
+        </div>
+
+        <!-- REPLİK VE GÖRSEL ALANI -->
+        <div id="quote-split-target"></div>
+
+        <!-- GÜNLÜK VERİMLİLİK BARI -->
+        <div class="progress-container">
+            <div class="progress-text">GÜNLÜK PROTOKOL İLERLEMESİ: <span id="p-percent">0%</span></div>
+            <div class="progress-bar" id="p-bar"></div>
+        </div>
+
+        <!-- DİNAMİK GÖREV KARTI -->
+        <div class="focus-card">
+            <div class="focus-title"><span id="focus-card-name">STAGE // LOADING</span> <span id="focus-card-tags">---</span></div>
+            <div id="daily-tasks-container"></div>
+        </div>
+    </div>
+
+    <!-- ==================== FULL ARCHIVE VIEW ==================== -->
+    <div id="view-master" class="view-section">
+        <div class="master-grid" id="master-matrix-container"></div>
+    </div>
+
+    <!-- KARA DEFTER (YANLIŞ ANALİZ MERKEZİ) -->
+    <div class="defter-section">
+        <div class="defter-header">
+            <h3>📓 STRATEJİK HATA VE ELİMİNASYON DEFTERİ</h3>
+            <span>CRITICAL</span>
+        </div>
+        <textarea id="kara-defter" placeholder="ÖSYM'nin seni düşürmeye çalışacağı o elit, seçici soru tarzlarının çözüm mantığını buraya işle. Manipülasyon kuralları: Duygu yok, sadece analiz."></textarea>
+    </div>
+</div>
+
+<script>
+    /* Tema Kontrol Sistemi */
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('theme-btn');
+        
+        if (body.getAttribute('data-theme') === 'whiteroom') {
+            body.removeAttribute('data-theme');
+            localStorage.setItem('wr_theme', 'ayanokoji');
+            btn.innerHTML = "♟️ AYANOKOJI";
+        } else {
+            body.setAttribute('data-theme', 'whiteroom');
+            localStorage.setItem('wr_theme', 'whiteroom');
+            btn.innerHTML = "🏦 WHITE ROOM";
+        }
+    }
+
+    // Sayfa Yüklendiğinde Temayı Hatırla
+    if(localStorage.getItem('wr_theme') === 'whiteroom') {
+        document.body.setAttribute('data-theme', 'whiteroom');
+        document.getElementById('theme-btn').innerHTML = "🏦 WHITE ROOM";
+    }
+
+    /* İçerik Verileri */
+    const ayanokojiPool = {
+        title: "PUPPET MASTER // KIYOTAKA",
+        quotes: [
+            "Tüm insanlar sadece araçtır. YKS de bir araç. Sürecin sonunda en tepede tek başıma durduğum sürece, hangi feda edilebilir konuyu elediğimin hiçbir önemi yok.",
+            "Eğer rakiplerinin ne düşündüğünü bilirsen, hamlelerini daha onlar planlamadan kontrol edebilirsin.",
+            "Kazanmak için duygularını bir kenara bırak. Onlar sadece zayıflık yaratır. Pürüzsüz ve kesin ol.",
+            "Planın kusursuz işlemesi için duygulardan arınmış, tamamen soğukkanlı bir zihne ihtiyacın var.",
+            "Tesadüf diye bir şey yoktur. Eğer bir soruyu yanlış yaptıysan, sistemi yeterince iyi manipüle edememişsindir."
+        ],
+        // Manipülasyon hissi veren Ayanokoji Görseli (Satranç/İpler/Soğuk Bakış teması)
+        image: "https://i.pinimg.com/736x/61/31/d7/6131d7a246c6ead5aaad1a19b30c822a.jpg" 
+    };
+
+    const tasksTemplate = {
+        1: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d1_2", txt: "AYT Mat: Trigonometri / Fonksiyon İleri Soru Taraması (2.5 Saat)", tag: "APOTEMİ/ORİJİNAL", tagType: "academic" },
+            { id: "d1_3", txt: "AYT Fizik: Atışlar (Sabit İvmeli Hareket) Teorisi ve Video Analizi (3 Saat)", tagType: "academic" },
+            { id: "d1_4", txt: "AYT Fizik Soru Avı: Newton ve Atışlar ünitelerinden seçici testleri imha et", tag: "PALME", tagType: "academic" }
+        ],
+        2: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d2_2", txt: "TYT Türkçe: Ses Bilgisi ve İsim açıklarını kapat, soru bankasından tara.", tagType: "academic" },
+            { id: "d2_3", txt: "AYT Kimya: Büyük Boss 'Gazlar' Teori ve Grafik Dünyasını Keşfet (3 Saat)", tagType: "academic" },
+            { id: "d2_4", txt: "AYT Kimya Çözüm: Gaz testlerine hasar ver", tag: "ÇAP PLUS", tagType: "academic" }
+        ],
+        3: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d3_2", txt: "AYT Mat: Kombinasyon Uygulamaları Ağır Soru Taraması (2.5 Saat)", tag: "ZOR SEVİYE", tagType: "critical" },
+            { id: "d3_3", txt: "AYT Biyoloji: Endokrin bitti! Sıradaki Bölge olan Duyu Organları Haritasını Çıkar.", tagType: "academic" },
+            { id: "d3_4", txt: "AYT Biyoloji Soru Taraması: Çap Plus üzerinden sistem sorularını erit.", tagType: "academic" }
+        ],
+        4: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d4_2", txt: "AYT Mat: Trigonometri/Fonksiyon karma zor sorularla sınırları zorla.", tagType: "academic" },
+            { id: "d4_3", txt: "AYT Fizik: Atışların kalan kısımları ve İş, Enerji ve Güç stratejileri.", tagType: "academic" },
+            { id: "d4_4", txt: "AYT Fizik Çözüm: Enerji ve İvme sorularını iki kitaptan eş zamanlı yok et", tag: "EGZERSİZ", tagType: "academic" }
+        ],
+        5: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d5_2", txt: "TYT Hata Analizi: Isı-Sıcaklık, Kaldırma Kuvveti, Atom, Mol açıklarını kapat.", tag: "CRITICAL", tagType: "critical" },
+            { id: "d5_3", txt: "AYT Kimya: Gazlarda Kinetik Teori ve Karışım formüllerinin ardındaki mantığı çöz.", tagType: "academic" },
+            { id: "d5_4", txt: "AYT Kimya Soru Taraması: Endemik ve Çap üzerinden gazları ezmeye devam et.", tagType: "academic" }
+        ],
+        6: [
+            { id: "r1", txt: "30 Soru TYT Paragraf // İlk 7 soruyu tamamen kayıpsız atlat.", tag: "KUSURSUZLUK", tagType: "routine" },
+            { id: "r2", txt: "15 Soru Geometri // Katı cisimler ve prizmaların arkasındaki geometriyi canlandır.", tag: "UZAMSAL ZEKÂ", tagType: "routine" },
+            { id: "d6_2", txt: "TYT Türkçe Branş Denemesi: Süre tuzağına düşmeden taktiksel simülasyon!", tagType: "academic" },
+            { id: "d6_3", txt: "AYT Biyoloji: Destek ve Hareket Sistemi Kas Kasılma Mekanizması Analizi", tag: "MEB BAZLI", tagType: "academic" },
+            { id: "d6_4", txt: "Sistem Arşivi: Kaçan seçici soruları siber kara deftere kaydet.", tag: "ANALİZ", tagType: "critical" }
+        ],
+        7: [
+            { id: "d7_1", txt: "RECOVERY ACTIVE: Stratejik verimlilik için zihnini tamamen sıfırla. Kılıçlar kınında.", tag: "DİNLENME", tagType: "routine" }
+        ]
+    };
+
+    const dayMeta = {
+        1: { name: "PAZARTESİ", tags: "MAT & FİZİK" },
+        2: { name: "SALI", tags: "TÜRKÇE & KİMYA" },
+        3: { name: "ÇARŞAMBA", tags: "KOMBİNASYON & BİYO" },
+        4: { name: "PERŞEMBE", tags: "LIMIT BREAK" },
+        5: { name: "CUMA", tags: "STRATEJİK TAMİRAT" },
+        6: { name: "CUMARTESİ", tags: "EVALUATION DAY" },
+        7: { name: "PAZAR", tags: "MIND REBOOT" }
+    };
+
+    let activeDay = 1;
+    let actualToday = 1;
+    const storageKeyPrefix = 'mastermind_v5_1_';
+
+    function getWeekNumber() {
+        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+        const yearStart = new Date(d.getFullYear(), 0, 1);
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getWeeklyData() {
+        const weekNum = getWeekNumber();
+        const quoteIndex = weekNum % ayanokojiPool.quotes.length;
+        return { title: ayanokojiPool.title, quote: ayanokojiPool.quotes[quoteIndex], img: ayanokojiPool.image, week: weekNum };
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+        
+        if(tab === 'home') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('view-home').classList.add('active');
+            loadDay(activeDay);
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('view-master').classList.add('active');
+            buildMasterMatrix();
+        }
+    }
+
+    function updateDailyProgress() {
+        const tasks = tasksTemplate[activeDay]; let totalTasks = tasks.length; let checkedCount = 0;
+        tasks.forEach(task => {
+            const uniqueID = `${storageKeyPrefix}day${activeDay}_${task.id}`;
+            const isChecked = document.getElementById(uniqueID)?.checked;
+            localStorage.setItem(uniqueID, isChecked ? 'true' : 'false');
+            if(isChecked) checkedCount++;
+        });
+        let percent = totalTasks > 0 ? Math.round((checkedCount / totalTasks) * 100) : 0;
+        document.getElementById('p-bar').style.width = percent + '%';
+        document.getElementById('p-percent').innerText = percent + '%';
+    }
+
+    function loadDay(dayNum) {
+        activeDay = dayNum;
+        document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+        if(document.getElementById(`btn-day-${dayNum}`)) {
+            document.getElementById(`btn-day-${dayNum}`).classList.add('active');
+            document.getElementById(`btn-day-${dayNum}`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        const meta = dayMeta[dayNum]; const dynamicData = getWeeklyData(); const tasks = tasksTemplate[dayNum];
+        const quoteTarget = document.getElementById('quote-split-target');
+        
+        quoteTarget.innerHTML = `
+            <div class="quote-container-split">
+                <div class="quote-left-content">
+                    <div class="week-indicator">PROTOCOL WEEK // #${dynamicData.week}</div>
+                    <div class="quote-char-title">${dynamicData.title}</div>
+                    <div class="meme-desc">"${dynamicData.quote}"</div>
+                </div>
+                <div class="quote-right-image" style="background-image: url('${dynamicData.img}');"></div>
+            </div>
+        `;
+
+        document.getElementById('focus-card-name').innerText = `STAGE 0${dayNum} // ${meta.name}`;
+        document.getElementById('focus-card-tags').innerText = meta.tags;
+
+        const taskContainer = document.getElementById('daily-tasks-container'); taskContainer.innerHTML = '';
+        tasks.forEach(task => {
+            const storageKey = `${storageKeyPrefix}day${dayNum}_${task.id}`;
+            const savedState = localStorage.getItem(storageKey) === 'true';
+
+            const label = document.createElement('label'); label.className = 'gorev-item';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox'; checkbox.id = storageKey; checkbox.checked = savedState;
+            checkbox.addEventListener('change', updateDailyProgress);
+
+            const textDiv = document.createElement('div'); textDiv.className = 'gorev-metin'; textDiv.innerText = task.txt;
+
+            if(task.tag) {
+                const spanTag = document.createElement('span');
+                spanTag.className = `tag ${task.tagType ? task.tagType : 'academic'}`;
+                spanTag.innerText = task.tag; textDiv.appendChild(spanTag);
+            }
+            label.appendChild(checkbox); label.appendChild(textDiv); taskContainer.appendChild(label);
+        });
+        updateDailyProgress();
+    }
+
+    function buildMasterMatrix() {
+        const matrixContainer = document.getElementById('master-matrix-container'); matrixContainer.innerHTML = '';
+        for (let i = 1; i <= 7; i++) {
+            const meta = dayMeta[i]; const tasks = tasksTemplate[i];
+            const div = document.createElement('div');
+            div.className = `archive-day-card ${i === actualToday ? 'current-highlight' : ''}`;
+            
+            let tasksLi = '';
+            tasks.forEach(t => {
+                const saved = localStorage.getItem(`${storageKeyPrefix}day${i}_${t.id}`) === 'true';
+                const itemClass = saved ? 'archive-item done' : 'archive-item';
+                // CSS değişkenlerini direkt style içinde kullanarak iki temada da uyumlu ikon rengi
+                const icon = saved ? `<span style="color:var(--accent-primary)">✓</span>` : `<span style="color:var(--border-color)">•</span>`;
+                tasksLi += `<li class="${itemClass}">${icon} <span>${t.txt}</span></li>`;
+            });
+
+            div.innerHTML = `<div class="archive-day-title">${meta.name}</div><ul>${tasksLi}</ul>`;
+            matrixContainer.appendChild(div);
+        }
+        setTimeout(() => {
+            const activeCard = document.querySelector('.current-highlight');
+            if(activeCard) activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        let currentJsDay = new Date().getDay();
+        actualToday = currentJsDay === 0 ? 7 : currentJsDay; // Gerçek Günü Bulur
+
+        const textareaDom = document.getElementById('kara-defter');
+        if(localStorage.getItem(storageKeyPrefix + 'kara_defter')) {
+            textareaDom.value = localStorage.getItem(storageKeyPrefix + 'kara_defter');
+        }
+        textareaDom.addEventListener('input', () => {
+            localStorage.setItem(storageKeyPrefix + 'kara_defter', textareaDom.value);
+        });
+
+        loadDay(actualToday); // Uygulama gerçek bugünün görevleriyle açılır
+    });
+</script>
+
+</body>
+</html>
